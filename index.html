@@ -102,6 +102,7 @@ details pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;font-size:13.5px;co
 .cellbox label.chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}
 .cellbox label.chk input{width:auto}
 .hero{text-align:center;padding:30px 4px 10px}
+.steps{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}.steps span{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.steps span.on{color:var(--acc);border-color:var(--acc2);background:rgba(52,82,209,.15)}
 .hero h1{font-size:28px;letter-spacing:-.02em}
 </style>
 </head>
@@ -198,7 +199,8 @@ function save(){
   try{localStorage.setItem(KEY,JSON.stringify(state));}
   catch(e){alert('บันทึกไม่ได้ (พื้นที่ localStorage เต็ม) ลองส่งออกข้อมูลแล้วลบข้อมูลเก่า');}
 }
-const ui={tab:'today',date:todayStr(),modal:null};
+const ui={tab:'today',date:todayStr(),modal:null,ob:null};
+if(!state.profile.lbm)ui.ob={step:1,mode:'lbm',lbm:'',w:'',f:'',c:state.profile.carbPerKg,p:state.profile.proteinPerKg};
 
 /* ============ nutrition logic ============ */
 const allFoods=()=>FOODS.concat(state.customFoods);
@@ -349,18 +351,43 @@ const CAM='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 
 /* ============ views ============ */
 function onboarding(){
-  return `<div class="hero"><div class="brand" style="justify-content:center"><i></i>LeanFuel</div>
+  const o=ui.ob;
+  const dots=`<div class="steps"><span class="${o.step===1?'on':''}">1 ข้อมูลร่างกาย</span><span class="${o.step===2?'on':''}">2 แผนอาหาร</span></div>`;
+  if(o.step===2){
+    const rest=mealTargets(false),lift=mealTargets(true),T=targets();
+    return `<div class="hero"><div class="brand" style="justify-content:center"><i></i>LeanFuel</div>${dots}
+    <h1>เลือกอาหารในแต่ละมื้อ</h1>
+    <p class="mut">เป้าหมายต่อวัน คาร์บ ${R(T.C)} g · โปรตีน ${R(T.P)} g — เลือกอาหารแล้วแอพจะคำนวณกรัมให้ (แก้ไขได้ภายหลังที่แท็บแผนอาหาร)</p></div>
+    ${[0,1,2].map(i=>mealPlanCard(i,rest,lift)).join('')}
+    <button class="btn primary block" data-act="ob-done">เสร็จสิ้น เริ่มใช้งาน</button>
+    <button class="btn ghost block" style="margin-top:8px" data-act="ob-done">ข้ามไปก่อน</button>
+    <button class="btn ghost block" style="margin-top:8px" data-act="ob-back">‹ กลับไปแก้ข้อมูลร่างกาย</button>`;
+  }
+  const fat=o.mode==='fat';
+  return `<div class="hero"><div class="brand" style="justify-content:center"><i></i>LeanFuel</div>${dots}
   <h1>เริ่มต้นด้วย Lean Body Mass</h1>
-  <p class="mut">ใส่มวลกล้ามเนื้อ/มวลไร้ไขมัน (LBM) ของคุณ แอพจะคำนวณคาร์บและโปรตีนต่อวัน แล้วแบ่งเป็น 3 มื้อให้</p></div>
+  <p class="mut">แอพจะคำนวณคาร์บและโปรตีนต่อวันจาก LBM แล้วแบ่งเป็นมื้อให้ เลือกวิธีกรอกที่สะดวก</p></div>
   <div class="card">
-    <label class="f">LBM (กก.)</label><input id="ob-lbm" type="number" inputmode="decimal" step="0.1" placeholder="เช่น 65">
-    <div class="grid2" style="margin-top:12px">
-      <div><label class="f">คาร์บ (กรัม / กก. LBM)</label><input id="ob-c" type="number" inputmode="decimal" step="0.1" value="${state.profile.carbPerKg}"></div>
-      <div><label class="f">โปรตีน (กรัม / กก. LBM)</label><input id="ob-p" type="number" inputmode="decimal" step="0.1" value="${state.profile.proteinPerKg}"></div>
+    <div class="seg"><button data-act="ob-mode" data-v="lbm" class="${fat?'':'on'}">ฉันรู้ LBM</button><button data-act="ob-mode" data-v="fat" class="${fat?'on':''}">น้ำหนัก + %ไขมัน</button></div>
+    <div style="margin-top:14px">
+    ${fat?`<div class="grid2">
+      <div><label class="f">น้ำหนักตัว (กก.)</label><input id="ob-w" type="number" inputmode="decimal" step="0.1" value="${o.w}" data-inp="ob-w"></div>
+      <div><label class="f">ไขมันในร่างกาย (%)</label><input id="ob-f" type="number" inputmode="decimal" step="0.1" value="${o.f}" data-inp="ob-f"></div></div>
+      <div class="mut" id="ob-calc" style="margin-top:8px">${obCalc(o)}</div>`
+    :`<label class="f">LBM (กก.)</label><input id="ob-lbm" type="number" inputmode="decimal" step="0.1" value="${o.lbm}" data-inp="ob-lbm">`}
     </div>
-    <button class="btn primary block" style="margin-top:16px" data-act="ob-start">เริ่มใช้งาน</button>
+    <div class="grid2" style="margin-top:12px">
+      <div><label class="f">คาร์บ (กรัม / กก. LBM)</label><input id="ob-c" type="number" inputmode="decimal" step="0.1" value="${o.c}" data-inp="ob-c"></div>
+      <div><label class="f">โปรตีน (กรัม / กก. LBM)</label><input id="ob-p" type="number" inputmode="decimal" step="0.1" value="${o.p}" data-inp="ob-p"></div>
+    </div>
+    <button class="btn primary block" style="margin-top:16px" data-act="ob-next">ถัดไป: เลือกอาหาร ›</button>
   </div>`;
 }
+function obLbm(o){
+  if(o.mode==='fat'){const w=num(o.w),f=num(o.f);return w>0&&f>=0&&f<100?Math.round(w*(1-f/100)*10)/10:0;}
+  return num(o.lbm);
+}
+function obCalc(o){const l=obLbm(o);return l>0?`LBM ที่คำนวณได้ ≈ <b>${l} กก.</b>`:'LBM = น้ำหนัก × (1 − %ไขมัน ÷ 100)';}
 
 function workoutCardToday(ds){
   const dk=dayKey(ds),g=state.workout.grid[dk];
@@ -458,6 +485,29 @@ function viewToday(){
   return h;
 }
 
+function mealPlanCard(i,rest,lift){
+  let h='';
+    const tg=rest.meals[i],tl=lift.meals[i],en=state.plan[i],sv=solve(en,tg.C,tg.P),sl=solve(en,tl.C,tl.P);
+    const hasC=en.some(e=>(foodById(e.id)||{}).role==='carb'),hasP=en.some(e=>(foodById(e.id)||{}).role==='protein');
+    h+=`<div class="card"><div class="row sp"><h3>${mealName(i,false)} <span class="mut">/ ${mealName(i,true)} (วันยกเวท)</span></h3></div>
+      <div class="mut" style="margin:2px 0 6px">วันไม่ยก: คาร์บ ${R(tg.C)} g · โปรตีน ${R(tg.P)} g</div>`;
+    if(!en.length)h+='<div class="mut" style="padding:8px 0">ยังไม่ได้เลือกอาหาร</div>';
+    sv.items.forEach((x,k)=>{
+      const gtxt=x.role==='fixed'?`<input type="number" inputmode="decimal" value="${x.g}" data-chg="fixed-g" data-i="${i}" data-k="${k}"> g`:`${R(x.g)} g`;
+      h+=`<div class="food"><div class="grow">${esc(x.name)}<div class="mut">C ${R(x.c)} · P ${R(x.p)} · F ${R(x.f)} · ${R(x.kcal)} kcal</div></div>
+        <div class="g">${gtxt}</div><button class="x" data-act="plan-del" data-i="${i}" data-k="${k}">✕</button></div>`;
+    });
+    if(en.length){
+      h+=`<div style="margin-top:6px"><span class="chip acc">รวม ${R(sv.tot.kcal)} kcal</span><span class="chip">C ${R(sv.tot.c)}</span><span class="chip">P ${R(sv.tot.p)}</span><span class="chip">F ${R(sv.tot.f)}</span></div>`;
+      if(!hasP)h+='<div class="warn">ยังไม่มีแหล่งโปรตีนในมื้อนี้ — โปรตีนจะไม่ถึงเป้า</div>';
+      if(!hasC)h+='<div class="warn">ยังไม่มีแหล่งคาร์บในมื้อนี้ — คาร์บจะไม่ถึงเป้า</div>';
+    }
+    if(en.length)h+=`<div class="liftline"><div class="mut">วันยกเวท (${mealName(i,true)}): คาร์บ ${R(tl.C)} g · โปรตีน ${R(tl.P)} g</div>
+      <div>${sl.items.map(x=>`${esc(x.name)} <b>${R(x.g)} g</b>`).join(' · ')}</div></div>`;
+    h+=`<button class="btn sm" style="margin-top:10px" data-act="plan-add" data-i="${i}">+ เพิ่มอาหาร</button></div>`;
+    return h;
+}
+
 function viewPlan(){
   const T=targets();
   let h=`<div class="brand"><i></i>แผนอาหาร</div>
@@ -480,26 +530,7 @@ function viewPlan(){
   if(ps.items.length)h+=`<div style="margin-top:6px"><span class="chip acc">รวม ${R(ps.tot.kcal)} kcal</span><span class="chip">C ${R(ps.tot.c)}</span><span class="chip">P ${R(ps.tot.p)}</span><span class="chip">F ${R(ps.tot.f)}</span></div>`;
   h+=`<button class="btn sm" style="margin-top:10px" data-act="plan-add" data-i="pre">+ เพิ่มอาหาร</button></div>`;
   const rest=mealTargets(false),lift=mealTargets(true);
-  for(let i=0;i<3;i++){
-    const tg=rest.meals[i],tl=lift.meals[i],en=state.plan[i],sv=solve(en,tg.C,tg.P),sl=solve(en,tl.C,tl.P);
-    const hasC=en.some(e=>(foodById(e.id)||{}).role==='carb'),hasP=en.some(e=>(foodById(e.id)||{}).role==='protein');
-    h+=`<div class="card"><div class="row sp"><h3>${mealName(i,false)} <span class="mut">/ ${mealName(i,true)} (วันยกเวท)</span></h3></div>
-      <div class="mut" style="margin:2px 0 6px">วันไม่ยก: คาร์บ ${R(tg.C)} g · โปรตีน ${R(tg.P)} g</div>`;
-    if(!en.length)h+='<div class="mut" style="padding:8px 0">ยังไม่ได้เลือกอาหาร</div>';
-    sv.items.forEach((x,k)=>{
-      const gtxt=x.role==='fixed'?`<input type="number" inputmode="decimal" value="${x.g}" data-chg="fixed-g" data-i="${i}" data-k="${k}"> g`:`${R(x.g)} g`;
-      h+=`<div class="food"><div class="grow">${esc(x.name)}<div class="mut">C ${R(x.c)} · P ${R(x.p)} · F ${R(x.f)} · ${R(x.kcal)} kcal</div></div>
-        <div class="g">${gtxt}</div><button class="x" data-act="plan-del" data-i="${i}" data-k="${k}">✕</button></div>`;
-    });
-    if(en.length){
-      h+=`<div style="margin-top:6px"><span class="chip acc">รวม ${R(sv.tot.kcal)} kcal</span><span class="chip">C ${R(sv.tot.c)}</span><span class="chip">P ${R(sv.tot.p)}</span><span class="chip">F ${R(sv.tot.f)}</span></div>`;
-      if(!hasP)h+='<div class="warn">ยังไม่มีแหล่งโปรตีนในมื้อนี้ — โปรตีนจะไม่ถึงเป้า</div>';
-      if(!hasC)h+='<div class="warn">ยังไม่มีแหล่งคาร์บในมื้อนี้ — คาร์บจะไม่ถึงเป้า</div>';
-    }
-    if(en.length)h+=`<div class="liftline"><div class="mut">วันยกเวท (${mealName(i,true)}): คาร์บ ${R(tl.C)} g · โปรตีน ${R(tl.P)} g</div>
-      <div>${sl.items.map(x=>`${esc(x.name)} <b>${R(x.g)} g</b>`).join(' · ')}</div></div>`;
-    h+=`<button class="btn sm" style="margin-top:10px" data-act="plan-add" data-i="${i}">+ เพิ่มอาหาร</button></div>`;
-  }
+  for(let i=0;i<3;i++)h+=mealPlanCard(i,rest,lift);
   return h;
 }
 function modeSeg(){
@@ -550,6 +581,11 @@ function viewSettings(){
       <div><label class="f">คาร์บ g/กก.</label><input type="number" step="0.1" inputmode="decimal" value="${p.carbPerKg}" data-chg="set" data-k="carbPerKg"></div>
       <div><label class="f">โปรตีน g/กก.</label><input type="number" step="0.1" inputmode="decimal" value="${p.proteinPerKg}" data-chg="set" data-k="proteinPerKg"></div>
     </div>
+    <div class="grid2" style="margin-top:10px">
+      <div><label class="f">น้ำหนักตัว (กก.) — ไม่บังคับ</label><input type="number" step="0.1" inputmode="decimal" value="${p.weight||''}" data-chg="set" data-k="weight"></div>
+      <div><label class="f">ไขมัน (%) — ไม่บังคับ</label><input type="number" step="0.1" inputmode="decimal" value="${p.fat||''}" data-chg="set" data-k="fat"></div>
+    </div>
+    <div class="mut" style="margin-top:6px">ใส่ทั้งน้ำหนักและ %ไขมัน แอพจะคำนวณ LBM ให้ใหม่</div>
     <label class="f" style="margin-top:14px">สัดส่วนแต่ละมื้อ (%) เช้า / เที่ยง / เย็น — ปรับอัตโนมัติให้รวมเป็น 100</label>
     <div class="grid3">${[0,1,2].map(i=>`<input type="number" step="0.1" inputmode="decimal" value="${R(p.split[i]*10)/10}" data-chg="set" data-k="split${i}">`).join('')}</div>
   </div>
@@ -657,7 +693,7 @@ function renderModal(){
 function render(){
   const y=window.scrollY;
   const app=$('#app'),tabs=$('#tabs');
-  if(!state.profile.lbm){
+  if(ui.ob){
     app.innerHTML=onboarding();tabs.style.display='none';renderModal();return;
   }
   tabs.style.display='';
@@ -734,13 +770,17 @@ document.addEventListener('click',e=>{
   if(a==='goto-settings'){e.preventDefault();ui.modal=null;ui.tab='settings';render();return;}
   switch(a){
     case 'tab':ui.tab=t.dataset.v;window.scrollTo(0,0);render();break;
-    case 'ob-start':{
-      const l=num($('#ob-lbm').value);
-      if(l<=0||l>200){alert('กรุณาใส่ LBM ให้ถูกต้อง (กก.)');return;}
+    case 'ob-mode':ui.ob.mode=t.dataset.v;render();break;
+    case 'ob-next':{
+      const o=ui.ob,l=obLbm(o);
+      if(l<=0||l>200){alert(o.mode==='fat'?'กรุณาใส่น้ำหนักและ %ไขมันให้ถูกต้อง':'กรุณาใส่ LBM ให้ถูกต้อง (กก.)');return;}
+      if(!(num(o.c)>0)||!(num(o.p)>0)){alert('กรุณาใส่คาร์บและโปรตีนต่อกก. LBM');return;}
       state.profile.lbm=l;
-      state.profile.carbPerKg=num($('#ob-c').value)||4;
-      state.profile.proteinPerKg=num($('#ob-p').value)||2;
-      save();ui.tab='plan';render();break;}
+      state.profile.carbPerKg=num(o.c);state.profile.proteinPerKg=num(o.p);
+      if(o.mode==='fat'){state.profile.weight=num(o.w);state.profile.fat=num(o.f);}
+      save();o.step=2;window.scrollTo(0,0);render();break;}
+    case 'ob-back':ui.ob.step=1;window.scrollTo(0,0);render();break;
+    case 'ob-done':ui.ob=null;ui.tab=state.plan.some(a=>a.length)?'today':'plan';window.scrollTo(0,0);render();break;
     case 'mode':state.profile.mode=t.dataset.v;save();render();break;
     case 'day-prev':ui.date=addDays(ui.date,-1);render();break;
     case 'day-next':ui.date=addDays(ui.date,1);render();break;
@@ -812,6 +852,8 @@ document.addEventListener('change',e=>{
     case 'set':{
       const k=t.dataset.k,p=state.profile,s=state.settings;
       if(k==='lbm'){const v=num(t.value);if(v>0)p.lbm=v;}
+      else if(k==='weight'||k==='fat'){p[k]=num(t.value)||null;
+        if(p.weight>0&&p.fat>=0&&p.fat<100&&p.fat!==null)p.lbm=Math.round(p.weight*(1-p.fat/100)*10)/10;}
       else if(k==='carbPerKg'||k==='proteinPerKg'){const v=num(t.value);if(v>0)p[k]=v;}
       else if(k.startsWith('split')){const i=+k.slice(5);p.split[i]=Math.max(0,num(t.value));
         const sum=p.split.reduce((a,b)=>a+b,0)||1;p.split=p.split.map(x=>Math.round(x/sum*1000)/10);}
@@ -849,6 +891,10 @@ document.addEventListener('input',e=>{
   const t=e.target,c=t.dataset&&t.dataset.inp;
   if(c==='food-q')$('#foodlist').innerHTML=foodListHtml(t.value);
   if(c==='hint'&&ui.modal)ui.modal.hint=t.value;
+  if(c&&c.startsWith('ob-')&&ui.ob){
+    const k=c.slice(3);ui.ob[k]=t.value;
+    if(k==='w'||k==='f'){const el=$('#ob-calc');if(el)el.innerHTML=obCalc(ui.ob);}
+  }
 });
 
 $('#pf').addEventListener('change',async e=>{
