@@ -94,6 +94,10 @@ details pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;font-size:13.5px;co
 .item .grid5 input{padding:7px 4px;text-align:center;font-size:14px}
 .pick{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
 .pick:hover{background:var(--s2)}
+.pick .ck{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid #2a3c70;margin-left:10px;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent}
+.pick.sel{background:rgba(52,82,209,.14)}
+.pick.sel .ck{background:linear-gradient(135deg,var(--acc2),#4b74e0);border-color:#6f93ee;color:#fff;box-shadow:0 0 10px var(--glow)}
+.sheet-h .btn{margin-left:auto}
 .err{color:var(--under);font-size:13px;margin:8px 0}
 .warn{color:var(--over);font-size:13px;margin:8px 0}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:26px auto 12px}
@@ -380,6 +384,7 @@ function onboarding(){
       <div><label class="f">คาร์บ (กรัม / กก. LBM)</label><input id="ob-c" type="number" inputmode="decimal" step="0.1" value="${o.c}" data-inp="ob-c"></div>
       <div><label class="f">โปรตีน (กรัม / กก. LBM)</label><input id="ob-p" type="number" inputmode="decimal" step="0.1" value="${o.p}" data-inp="ob-p"></div>
     </div>
+    <label class="f" style="margin-top:14px">โหมดคาร์บวันยกเวท</label>${modeSeg()}
     <button class="btn primary block" style="margin-top:16px" data-act="ob-next">ถัดไป: เลือกอาหาร ›</button>
   </div>`;
 }
@@ -607,7 +612,9 @@ function viewSettings(){
 }
 
 /* ============ modals ============ */
-function foodListHtml(q){
+function mealEntries(meal){return meal==='pre'?state.preWorkout:state.plan[meal];}
+function foodListHtml(q,meal){
+  const have=new Set((meal===undefined?[]:mealEntries(meal)).map(e=>e.id));
   q=(q||'').trim().toLowerCase();
   const list=allFoods().filter(f=>!q||f.name.toLowerCase().includes(q));
   let h='';
@@ -617,17 +624,20 @@ function foodListHtml(q){
     h+=`<div class="mut" style="margin-top:12px">${ROLE[r]}</div>`;
     fs.forEach(f=>{
       const custom=String(f.id).startsWith('c');
-      h+=`<div class="pick" data-act="food-pick" data-id="${f.id}"><div>${esc(f.name)}<div class="mut">ต่อ 100 g: ${R(f.kcal)} kcal · C ${f.c} · P ${f.p} · F ${f.f}</div></div>
-        ${custom?`<button class="x" data-act="custom-del" data-id="${f.id}">ลบ</button>`:''}</div>`;
+      h+=`<div class="pick ${have.has(f.id)?'sel':''}" data-act="food-pick" data-id="${f.id}"><div class="grow">${esc(f.name)}<div class="mut">ต่อ 100 g: ${R(f.kcal)} kcal · C ${f.c} · P ${f.p} · F ${f.f}</div></div>
+        ${custom?`<button class="x" data-act="custom-del" data-id="${f.id}">ลบ</button>`:''}<span class="ck">✓</span></div>`;
     });
   });
   return h||'<div class="mut" style="padding:14px 0">ไม่พบรายการ</div>';
 }
+function foodCount(meal){return mealEntries(meal).length;}
 function foodModal(m){
-  return `<div class="sheet-h"><b>เลือกอาหาร — ${m.meal==='pre'?'ก่อนยิม':['เช้า','เที่ยง','เย็น / หลังยิม'][m.meal]}</b><button class="x" data-act="modal-close">✕</button></div>
-    <input class="search" placeholder="ค้นหา..." data-inp="food-q" autofocus>
-    <div id="foodlist">${foodListHtml('')}</div>
-    <button class="btn block" style="margin-top:14px" data-act="custom-open">+ เพิ่มอาหารของตัวเอง</button>`;
+  return `<div class="sheet-h"><b>เลือกอาหาร — ${m.meal==='pre'?'ก่อนยิม':['เช้า','เที่ยง','เย็น / หลังยิม'][m.meal]}</b><button class="btn sm primary" data-act="food-done">เสร็จสิ้น (<span class="fcnt">${foodCount(m.meal)}</span>)</button></div>
+    <div class="mut" style="margin-bottom:6px">แตะเพื่อเลือกได้หลายเมนูต่อเนื่อง แตะซ้ำเพื่อเอาออก</div>
+    <input class="search" placeholder="ค้นหา..." data-inp="food-q" value="${esc(m.q||'')}">
+    <div id="foodlist">${foodListHtml(m.q||'',m.meal)}</div>
+    <button class="btn block" style="margin-top:14px" data-act="custom-open">+ เพิ่มอาหารของตัวเอง</button>
+    <button class="btn primary block" style="margin-top:10px" data-act="food-done">เสร็จสิ้น (<span class="fcnt">${foodCount(m.meal)}</span>)</button>`;
 }
 function customModal(){
   return `<div class="sheet-h"><b>เพิ่มอาหารของตัวเอง</b><button class="x" data-act="modal-close">✕</button></div>
@@ -753,6 +763,7 @@ async function analyze(){
 }
 
 /* ============ events ============ */
+function closeModal(){const was=ui.modal;ui.modal=null;if(was&&was.type==='food')render();else renderModal();}
 function addToMeal(meal,id){
   const f=foodById(id);
   if(meal==='pre')state.preWorkout.push({id,g:f.serving||(f.unit&&f.unit.g)||100});
@@ -766,7 +777,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');
   if(!t)return;
   const a=t.dataset.act,i=/^\d+$/.test(t.dataset.i||'')?+t.dataset.i:t.dataset.i,k=t.dataset.k!==undefined?+t.dataset.k:undefined;
-  if(a==='overlay'){if(e.target===t){ui.modal=null;renderModal();}return;}
+  if(a==='overlay'){if(e.target===t){closeModal();}return;}
   if(a==='goto-settings'){e.preventDefault();ui.modal=null;ui.tab='settings';render();return;}
   switch(a){
     case 'tab':ui.tab=t.dataset.v;window.scrollTo(0,0);render();break;
@@ -799,7 +810,8 @@ document.addEventListener('click',e=>{
       const x=readLog(ui.date).extras[k];
       ui.modal={type:'photo',slot:'x',editIdx:k,step:'edit',thumb:x.thumb,result:{items:x.items.map(y=>({...y})),note:x.note||'',conf:''}};renderModal();break;}
     case 'del-extra':{if(confirm('ลบรายการนี้?')){writeLog(ui.date).extras.splice(k,1);save();render();}break;}
-    case 'modal-close':ui.modal=null;renderModal();break;
+    case 'modal-close':closeModal();break;
+    case 'food-done':closeModal();break;
     case 'pick-file':$('#pf').value='';$('#pf').click();break;
     case 'photo-analyze':analyze();break;
     case 'ai-manual':ui.modal.result={items:[cleanItem({name:'อาหาร'})],note:'',conf:''};ui.modal.step='edit';renderModal();break;
@@ -817,7 +829,14 @@ document.addEventListener('click',e=>{
     case 'plan-del':(i==='pre'?state.preWorkout:state.plan[i]).splice(k,1);save();render();break;
     case 'food-pick':{
       if(e.target.closest('[data-act="custom-del"]'))return;
-      addToMeal(ui.modal.meal,t.dataset.id);save();ui.modal=null;render();break;}
+      const m=ui.modal,list=mealEntries(m.meal),idx=list.findIndex(x=>x.id===t.dataset.id);
+      if(idx>=0)list.splice(idx,1);else addToMeal(m.meal,t.dataset.id);
+      save();
+      const st=$('#modal .sheet').scrollTop;
+      $('#foodlist').innerHTML=foodListHtml(m.q||'',m.meal);
+      $('#modal .sheet').scrollTop=st;
+      document.querySelectorAll('#modal .fcnt').forEach(el=>el.textContent=foodCount(m.meal));
+      break;}
     case 'custom-del':{
       e.stopPropagation();
       if(!confirm('ลบอาหารนี้ออกจากรายการของคุณ?'))return;
@@ -835,7 +854,7 @@ document.addEventListener('click',e=>{
       if(role==='protein'&&f.p<=0){$('#cf-err').textContent='แหล่งโปรตีนต้องมีโปรตีนมากกว่า 0';return;}
       state.customFoods.push(f);
       addToMeal(ui.modal.meal,f.id);
-      save();ui.modal=null;render();break;}
+      save();ui.modal={type:'food',meal:ui.modal.meal};renderModal();break;}
     case 'export':{
       const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
       const u=URL.createObjectURL(b),el=document.createElement('a');
@@ -889,7 +908,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('input',e=>{
   const t=e.target,c=t.dataset&&t.dataset.inp;
-  if(c==='food-q')$('#foodlist').innerHTML=foodListHtml(t.value);
+  if(c==='food-q'&&ui.modal){ui.modal.q=t.value;$('#foodlist').innerHTML=foodListHtml(t.value,ui.modal.meal);}
   if(c==='hint'&&ui.modal)ui.modal.hint=t.value;
   if(c&&c.startsWith('ob-')&&ui.ob){
     const k=c.slice(3);ui.ob[k]=t.value;
