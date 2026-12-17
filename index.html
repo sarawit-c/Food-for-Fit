@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>LeanFuel — แผนอาหารและออกกำลังกายนักกล้าม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080b; --s1:#0f1117; --s2:#161924; --line:#222737; --tx:#e9ecf5; --mut:#8890a6;
+  --acc:#4d8dff; --acc2:#5a5cf0; --ok:#43d9ad; --over:#ffb454; --under:#ff6f91;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);
+  font-family:'Noto Sans Thai','Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.5}
+#app{max-width:560px;margin:0 auto;padding:18px 16px 120px}
+h1,h2,h3{margin:0;font-weight:600}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:500;margin:22px 4px 10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.02em;margin-bottom:14px}
+.brand i{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:inline-block}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--s2);color:var(--tx);padding:10px 14px;border-radius:12px;font:inherit;font-weight:500;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:600}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.danger{color:var(--under)}
+input,select,textarea{background:#0a0c12;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 11px;font:inherit;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{resize:vertical;min-height:90px;font-size:14px}
+label.f{display:block;font-size:12px;color:var(--mut);margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0;white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:#1f5b4c;background:#0c1f1b}
+.chip.over{color:var(--over);border-color:#5b4320;background:#211a0d}
+.chip.under{color:var(--under);border-color:#5b2436;background:#210d15}
+.chip.acc{color:var(--acc);border-color:#223d6b;background:#0c172b}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--s2);color:var(--mut)}
+.pill.on{background:#0f2447;color:var(--acc)}
+.big{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.big small{font-size:13px;color:var(--mut);font-weight:500;margin-left:3px}
+.bar{height:6px;border-radius:99px;background:var(--s2);overflow:hidden;margin:6px 0 12px}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.bar>div.over{background:var(--over)}
+.food{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+.food:first-child{border-top:0}
+.food .g{font-weight:700;color:var(--acc);font-size:18px;white-space:nowrap}
+.food .g input{width:76px;display:inline-block;text-align:right;padding:6px 8px;font-weight:700;color:var(--acc)}
+.x{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:4px 8px}
+.date-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.date-nav .t{font-weight:600;text-align:center}
+.slot{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.slot:first-of-type{border-top:0}
+.slot .lab{width:48px;color:var(--mut);font-size:13px;padding-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;margin-left:6px}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mut);font-size:13px}
+details pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;font-size:13.5px;color:#c4cadb}
+.repl{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
+.repl img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+#tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(9,10,15,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+#tabs .in{display:flex;width:100%;max-width:560px}
+#tabs button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0 9px;font:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.on{color:var(--acc)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--s1);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 16px 28px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.search{margin:10px 0}
+.item{background:var(--s2);border-radius:12px;padding:10px;margin-bottom:8px}
+.item .mini{font-size:10.5px;color:var(--mut);text-align:center}
+.item .grid5 input{padding:7px 4px;text-align:center;font-size:14px}
+.pick{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+.pick:hover{background:var(--s2)}
+.err{color:var(--under);font-size:13px;margin:8px 0}
+.warn{color:var(--over);font-size:13px;margin:8px 0}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:26px auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cellbox{background:var(--s2);border-radius:12px;padding:10px}
+.cellbox label.chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}
+.cellbox label.chk input{width:auto}
+.hero{text-align:center;padding:30px 4px 10px}
+.hero h1{font-size:28px;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="tabs"><div class="in"></div></nav>
+<div id="modal"></div>
+<input type="file" id="pf" accept="image/*" hidden>
+<input type="file" id="imp" accept="application/json" hidden>
+
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>Math.round(n||0);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const todayStr=()=>fmt(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d);};
+const weekStart=s=>{const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return fmt(d);};
+const DAYS=['mon','tue','wed','thu','fri','sat','sun'];
+const DAY_TH={mon:'จันทร์',tue:'อังคาร',wed:'พุธ',thu:'พฤหัสบดี',fri:'ศุกร์',sat:'เสาร์',sun:'อาทิตย์'};
+const DAY_SH={mon:'จ.',tue:'อ.',wed:'พ.',thu:'พฤ.',fri:'ศ.',sat:'ส.',sun:'อา.'};
+const dayKey=s=>DAYS[(parse(s).getDay()+6)%7];
+const weeksBetween=(a,b)=>Math.round((parse(b)-parse(a))/(7*864e5));
+const SPLITS=['Push','Pull','Legs'];
+
+/* ============ food database (ต่อ 100 g, น้ำหนักสุก) ============ */
+const ROLE={carb:'แหล่งคาร์บ',protein:'แหล่งโปรตีน',fixed:'เสริม (ระบุกรัมเอง)'};
+const FOODS=[
+ {id:'rice',name:'ข้าวสวยสุก',role:'carb',kcal:130,c:28.2,p:2.7,f:0.3},
+ {id:'brice',name:'ข้าวกล้องสุก',role:'carb',kcal:112,c:23,p:2.6,f:0.9},
+ {id:'sticky',name:'ข้าวเหนียวสุก',role:'carb',kcal:97,c:21.1,p:2,f:0.2},
+ {id:'sweetpot',name:'มันเทศนึ่ง/อบ',role:'carb',kcal:90,c:20.7,p:2,f:0.2},
+ {id:'potato',name:'มันฝรั่งต้ม',role:'carb',kcal:87,c:20,p:1.9,f:0.1},
+ {id:'oat',name:'ข้าวโอ๊ตสุก',role:'carb',kcal:71,c:12,p:2.5,f:1.5},
+ {id:'pasta',name:'พาสต้า/เส้นสุก',role:'carb',kcal:158,c:30.9,p:5.8,f:0.9},
+ {id:'bread',name:'ขนมปังโฮลวีท',role:'carb',kcal:247,c:41,p:13,f:3.4},
+ {id:'banana',name:'กล้วย',role:'carb',kcal:89,c:23,p:1.1,f:0.3},
+ {id:'chickbr',name:'อกไก่สุก (ไม่หนัง)',role:'protein',kcal:165,c:0,p:31,f:3.6},
+ {id:'chickth',name:'สะโพกไก่สุก (ไม่หนัง)',role:'protein',kcal:179,c:0,p:25,f:8.2},
+ {id:'porkloin',name:'หมูสันนอกสุก',role:'protein',kcal:143,c:0,p:26,f:3.5},
+ {id:'beef',name:'เนื้อวัวไม่ติดมันสุก',role:'protein',kcal:190,c:0,p:29,f:7.5},
+ {id:'salmon',name:'แซลมอนสุก',role:'protein',kcal:206,c:0,p:22,f:12},
+ {id:'seabass',name:'ปลากะพงสุก',role:'protein',kcal:124,c:0,p:24,f:2.6},
+ {id:'tuna',name:'ทูน่ากระป๋อง (ในน้ำแร่)',role:'protein',kcal:116,c:0,p:26,f:1},
+ {id:'shrimp',name:'กุ้งสุก',role:'protein',kcal:99,c:0.2,p:24,f:0.3},
+ {id:'egg',name:'ไข่ไก่ต้ม',role:'protein',kcal:155,c:1.1,p:13,f:11,unit:{n:'ลูก',g:50}},
+ {id:'eggw',name:'ไข่ขาว',role:'protein',kcal:52,c:0.7,p:11,f:0.2},
+ {id:'tofu',name:'เต้าหู้แข็ง',role:'protein',kcal:144,c:2.8,p:17.3,f:8.7},
+ {id:'whey',name:'เวย์โปรตีน (ผง)',role:'protein',kcal:400,c:7,p:80,f:6},
+ {id:'veg',name:'ผักต้ม/สลัด',role:'fixed',kcal:25,c:4,p:2,f:0.3,serving:100},
+ {id:'avo',name:'อะโวคาโด',role:'fixed',kcal:160,c:8.5,p:2,f:15,serving:50},
+ {id:'almond',name:'อัลมอนด์',role:'fixed',kcal:579,c:22,p:21,f:50,serving:15},
+ {id:'olive',name:'น้ำมันมะกอก',role:'fixed',kcal:884,c:0,p:0,f:100,serving:5}
+];
+
+/* ============ state ============ */
+const KEY='leanfuel.v1';
+function defaults(){
+  const cell=(t,p)=>({text:t,ppl:!!p});
+  const grid={};
+  DAYS.forEach(d=>{
+    const lift=['mon','tue','thu','fri'].includes(d);
+    grid[d]={am:cell('walk-run 30 min'),pm:lift?cell('weight training 1 hr',true):cell('walk-run 30 min')};
+  });
+  return {
+    profile:{lbm:null,carbPerKg:4,proteinPerKg:2,split:[33.3,33.3,33.4]},
+    plan:[[],[],[]],
+    preWorkout:[{id:'rice',g:100},{id:'egg',g:50}],
+    customFoods:[],
+    workout:{grid,anchor:weekStart(todayStr()),startType:0,exercises:{
+      Push:'Bench Press 4x8\nIncline Dumbbell Press 3x10\nShoulder Press 3x10\nLateral Raise 4x15\nTriceps Pushdown 3x12\nOverhead Triceps Extension 3x12',
+      Pull:'Barbell Row 4x8\nLat Pulldown 4x10\nSeated Cable Row 3x10\nFace Pull 3x15\nBarbell Curl 3x10\nHammer Curl 3x12',
+      Legs:'Squat 4x8\nRomanian Deadlift 3x10\nLeg Press 3x12\nLeg Curl 3x12\nLeg Extension 3x15\nCalf Raise 4x15'}},
+    log:{},
+    settings:{apiKey:'',model:'gpt-4o-mini',rebalance:false,preDeduct:true}
+  };
+}
+function merge(base,src){
+  if(!src||typeof src!=='object')return base;
+  for(const k in src){
+    if(base&&typeof base[k]==='object'&&base[k]&&!Array.isArray(base[k])&&typeof src[k]==='object'&&src[k]&&!Array.isArray(src[k]))merge(base[k],src[k]);
+    else base[k]=src[k];
+  }
+  return base;
+}
+let state=defaults();
+try{const raw=localStorage.getItem(KEY);if(raw)state=merge(defaults(),JSON.parse(raw));}catch(e){}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}
+  catch(e){alert('บันทึกไม่ได้ (พื้นที่ localStorage เต็ม) ลองส่งออกข้อมูลแล้วลบข้อมูลเก่า');}
+}
+const ui={tab:'today',date:todayStr(),modal:null};
+
+/* ============ nutrition logic ============ */
+const allFoods=()=>FOODS.concat(state.customFoods);
+const foodById=id=>allFoods().find(f=>f.id===id);
+function splits(){
+  const s=state.profile.split.map(x=>Math.max(0,+x||0));
+  const t=s.reduce((a,b)=>a+b,0)||1;
+  return s.map(x=>x/t);
+}
+function targets(){
+  const L=state.profile.lbm; if(!L)return null;
+  const C=L*state.profile.carbPerKg, P=L*state.profile.proteinPerKg, sp=splits();
+  return {C,P,kcal:C*4+P*4,meals:sp.map(s=>({C:C*s,P:P*s,share:s}))};
+}
+/* คำนวณกรัมอาหารในมื้อ: อาหารกลุ่มคาร์บแบ่งเป้าคาร์บเท่าๆกัน, กลุ่มโปรตีนแบ่งเป้าโปรตีนเท่าๆกัน
+   แล้วหักโปรตีนที่แฝงมากับข้าว / คาร์บที่แฝงมากับโปรตีนออกด้วยการแก้สมการ 2 ตัวแปร */
+function solve(entries,C,P){
+  const list=entries.map(e=>({e,f:foodById(e.id)})).filter(x=>x.f);
+  const grams=new Array(list.length).fill(0);
+  let fc=0,fp=0;
+  list.forEach((x,i)=>{
+    if(x.f.role==='fixed'){grams[i]=x.e.g||x.f.serving||100;fc+=x.f.c*grams[i]/100;fp+=x.f.p*grams[i]/100;}
+  });
+  const Ct=Math.max(0,C-fc),Pt=Math.max(0,P-fp);
+  const ci=[],pi=[];
+  list.forEach((x,i)=>{if(x.f.role==='carb')ci.push(i);else if(x.f.role==='protein')pi.push(i);});
+  const sc=ci.length?1/ci.length:0,sp=pi.length?1/pi.length:0;
+  let Xc=0,Xp=0;
+  if(ci.length&&pi.length){
+    const kcp=pi.reduce((a,i)=>a+sp*list[i].f.c/Math.max(list[i].f.p,0.01),0);
+    const kpc=ci.reduce((a,i)=>a+sc*list[i].f.p/Math.max(list[i].f.c,0.01),0);
+    const det=1-kcp*kpc;
+    Xc=(Ct-kcp*Pt)/det; Xp=(Pt-kpc*Ct)/det;
+    if(Xc<0){Xc=0;Xp=Pt;} else if(Xp<0){Xp=0;Xc=Ct;}
+  } else if(ci.length)Xc=Ct; else if(pi.length)Xp=Pt;
+  ci.forEach(i=>grams[i]=sc*Xc/Math.max(list[i].f.c,0.01)*100);
+  pi.forEach(i=>grams[i]=sp*Xp/Math.max(list[i].f.p,0.01)*100);
+  const tot={kcal:0,c:0,p:0,f:0};
+  const items=list.map((x,i)=>{
+    let g=grams[i]; if(x.f.role!=='fixed')g=Math.round(g/5)*5;
+    const it={id:x.f.id,name:x.f.name,role:x.f.role,g,
+      kcal:x.f.kcal*g/100,c:x.f.c*g/100,p:x.f.p*g/100,f:x.f.f*g/100};
+    tot.kcal+=it.kcal;tot.c+=it.c;tot.p+=it.p;tot.f+=it.f;
+    return it;
+  });
+  return {items,tot};
+}
+const totalsOf=items=>items.reduce((a,x)=>({kcal:a.kcal+num(x.kcal),c:a.c+num(x.c),p:a.p+num(x.p),f:a.f+num(x.f)}),{kcal:0,c:0,p:0,f:0});
+
+/* log.meals: index 0-2 = มื้อหลัก, index 3 = pre-workout */
+const newMeals=()=>[{status:'none'},{status:'none'},{status:'none'},{status:'none'}];
+function readLog(ds){
+  const l=state.log[ds];
+  if(!l)return {meals:newMeals(),extras:[]};
+  while(l.meals.length<4)l.meals.push({status:'none'});
+  return l;
+}
+function writeLog(ds){
+  if(!state.log[ds])state.log[ds]={meals:newMeals(),extras:[]};
+  while(state.log[ds].meals.length<4)state.log[ds].meals.push({status:'none'});
+  return state.log[ds];
+}
+function hasLift(ds){const g=state.workout.grid[dayKey(ds)];return !!(g.am.ppl||g.pm.ppl);}
+/* อาหารที่ระบุกรัมเอง (ใช้กับ pre-workout) */
+function fixedSolve(entries){
+  const tot={kcal:0,c:0,p:0,f:0};
+  const items=entries.map(e=>({e,f:foodById(e.id)})).filter(x=>x.f).map(x=>{
+    const g=x.e.g!=null?num(x.e.g):(x.f.serving||(x.f.unit&&x.f.unit.g)||100);
+    const it={id:x.f.id,name:x.f.name,role:'fixed',g,kcal:x.f.kcal*g/100,c:x.f.c*g/100,p:x.f.p*g/100,f:x.f.f*g/100};
+    tot.kcal+=it.kcal;tot.c+=it.c;tot.p+=it.p;tot.f+=it.f;
+    return it;
+  });
+  return {items,tot};
+}
+function unitHint(id,g){
+  const f=foodById(id);
+  if(!f||!f.unit||!(g>0))return '';
+  const n=Math.round(g/f.unit.g*10)/10;
+  return ` (≈ ${n} ${f.unit.n})`;
+}
+function dayModel(ds){
+  const T=targets(),L=readLog(ds);
+  const preOn=hasLift(ds)&&state.preWorkout.length>0;
+  const preS=fixedSolve(state.preWorkout);
+  const preTot=preOn?preS.tot:{kcal:0,c:0,p:0,f:0};
+  const preSt=L.meals[3];
+  /* วันยกเวท: หักสารอาหารของ pre-workout ออกจากเป้า 3 มื้อหลัก (ตามสัดส่วนมื้อ) เพื่อให้ยอดรวมทั้งวันยังตรงเป้า */
+  const ded=preOn&&state.settings.preDeduct;
+  const base=T.meals.map(m=>({C:ded?Math.max(0,m.C-preTot.c*m.share):m.C,P:ded?Math.max(0,m.P-preTot.p*m.share):m.P}));
+  const orig=state.plan.map((en,i)=>solve(en,base[i].C,base[i].P));
+  const con={kcal:0,c:0,p:0,f:0};
+  const add=t=>{con.kcal+=t.kcal;con.c+=t.c;con.p+=t.p;con.f+=t.f;};
+  L.meals.forEach(m=>{if(m.status==='plan'&&m.snap)add(m.snap.tot);else if(m.status==='replaced'&&m.ai)add(m.ai.totals);});
+  L.extras.forEach(x=>add(x.totals));
+  const pend=[0,1,2].filter(i=>L.meals[i].status==='none');
+  const anyResolved=pend.length<3||L.extras.length>0||preSt.status!=='none';
+  let adjusted=false;
+  const tg=base.map(m=>({C:m.C,P:m.P}));
+  if(state.settings.rebalance&&anyResolved&&pend.length){
+    const reserve=(preOn&&preSt.status==='none')?preTot:{c:0,p:0};
+    const remC=Math.max(0,T.C-con.c-reserve.c),remP=Math.max(0,T.P-con.p-reserve.p);
+    const sh=splits(),sum=pend.reduce((a,i)=>a+sh[i],0)||1;
+    pend.forEach(i=>{tg[i]={C:remC*sh[i]/sum,P:remP*sh[i]/sum};});
+    adjusted=true;
+  }
+  const solved=state.plan.map((en,i)=>(adjusted&&pend.includes(i))?solve(en,tg[i].C,tg[i].P):orig[i]);
+  return {T,L,con,pend,adjusted,tg,solved,orig,base,preOn,preS,preSt};
+}
+
+/* ============ workout logic ============ */
+function pplCells(){
+  const out=[];
+  DAYS.forEach(d=>['am','pm'].forEach(s=>{if(state.workout.grid[d][s].ppl)out.push(d+':'+s);}));
+  return out;
+}
+function pplType(ds,day,slot){
+  const cells=pplCells(),idx=cells.indexOf(day+':'+slot);
+  if(idx<0)return null;
+  const w=weeksBetween(state.workout.anchor,weekStart(ds));
+  const n=w*cells.length+idx;
+  return (((state.workout.startType+n)%3)+3)%3;
+}
+
+/* ============ icons ============ */
+const IC={
+ today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ plan:'<path d="M5 3v8a2 2 0 0 0 2 2v8M9 3v8a2 2 0 0 1-2 2M17 3c-2 2-3 5-3 8h3v10"/>',
+ workout:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
+ settings:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'
+};
+const CAM='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+/* ============ views ============ */
+function onboarding(){
+  return `<div class="hero"><div class="brand" style="justify-content:center"><i></i>LeanFuel</div>
+  <h1>เริ่มต้นด้วย Lean Body Mass</h1>
+  <p class="mut">ใส่มวลกล้ามเนื้อ/มวลไร้ไขมัน (LBM) ของคุณ แอพจะคำนวณคาร์บและโปรตีนต่อวัน แล้วแบ่งเป็น 3 มื้อให้</p></div>
+  <div class="card">
+    <label class="f">LBM (กก.)</label><input id="ob-lbm" type="number" inputmode="decimal" step="0.1" placeholder="เช่น 65">
+    <div class="grid2" style="margin-top:12px">
+      <div><label class="f">คาร์บ (กรัม / กก. LBM)</label><input id="ob-c" type="number" inputmode="decimal" step="0.1" value="${state.profile.carbPerKg}"></div>
+      <div><label class="f">โปรตีน (กรัม / กก. LBM)</label><input id="ob-p" type="number" inputmode="decimal" step="0.1" value="${state.profile.proteinPerKg}"></div>
+    </div>
+    <button class="btn primary block" style="margin-top:16px" data-act="ob-start">เริ่มใช้งาน</button>
+  </div>`;
+}
+
+function workoutCardToday(ds){
+  const dk=dayKey(ds),g=state.workout.grid[dk];
+  let h='<div class="card"><div class="row sp"><b>ออกกำลังกายวันนี้</b><span class="pill">'+DAY_TH[dk]+'</span></div><div style="margin-top:6px">';
+  [['am','เช้า'],['pm','เย็น']].forEach(([s,lab])=>{
+    const c=g[s];
+    let tag='',ex='';
+    if(c.ppl){
+      const t=pplType(ds,dk,s);
+      if(t!==null){
+        const nm=SPLITS[t];
+        tag=`<span class="tag">${nm}</span>`;
+        ex=`<details><summary>รายการท่า ${nm}</summary><pre>${esc(state.workout.exercises[nm])}</pre></details>`;
+      }
+    }
+    h+=`<div class="slot"><div class="lab">${lab}</div><div class="grow">${c.text?esc(c.text):'<span class="mut">พัก</span>'}${tag}${ex}</div></div>`;
+  });
+  return h+'</div></div>';
+}
+
+function bar(label,cur,tg,unit){
+  const pct=tg>0?cur/tg*100:0;
+  return `<div class="row sp"><span>${label}</span><span><b>${R(cur)}</b> <span class="mut">/ ${R(tg)} ${unit}</span></span></div>
+  <div class="bar"><div class="${pct>105?'over':''}" style="width:${Math.min(100,pct)}%"></div></div>`;
+}
+function diffChip(label,act,tg){
+  const d=act-tg,r=tg>0?Math.abs(d)/tg:0;
+  const cls=r<=0.1?'ok':(d>0?'over':'under');
+  const txt=r<=0.1?'ตรงเป้า':(d>0?`เกิน ${R(d)} g`:`ขาด ${R(-d)} g`);
+  return `<span class="chip ${cls}">${label} ${R(act)}/${R(tg)} g · ${txt}</span>`;
+}
+
+function mealCard(M,i){
+  const pre=i===3;
+  const m=M.L.meals[i];
+  const tgt=pre?{C:M.preS.tot.c,P:M.preS.tot.p}:M.base[i];
+  const sv=pre?M.preS:M.solved[i];
+  const hasPlan=pre?state.preWorkout.length>0:state.plan[i].length>0;
+  const tg=(!pre&&M.adjusted&&M.pend.includes(i))?M.tg[i]:tgt;
+  const origKcal=pre?M.preS.tot.kcal:M.orig[i].tot.kcal;
+  const g0=state.workout.grid[dayKey(ui.date)];
+  const title=pre?'Pre-workout':'มื้อ '+(i+1);
+  const sub=pre?`ก่อนยกเวท${g0.pm.ppl?'ช่วงเย็น':'ช่วงเช้า'} · คาร์บ ${R(tg.C)} g · โปรตีน ${R(tg.P)} g`:`เป้า: คาร์บ ${R(tg.C)} g · โปรตีน ${R(tg.P)} g`;
+  let pill='<span class="pill">ยังไม่กิน</span>';
+  if(m.status==='plan')pill='<span class="pill on">กินตามตาราง ✓</span>';
+  if(m.status==='replaced')pill='<span class="pill on">กินแทนด้วยอย่างอื่น</span>';
+  let body='',btns='';
+  if(m.status==='replaced'&&m.ai){
+    const a=m.ai;
+    body=`<div class="repl">${a.thumb?`<img src="${a.thumb}" alt="">`:''}<div class="grow">
+      <div>${a.items.map(x=>esc(x.name)+' '+R(x.g)+'g').join(' · ')||'—'}</div>
+      <div class="mut" style="margin-top:4px">${R(a.totals.kcal)} kcal · ไขมัน ${R(a.totals.f)} g${hasPlan?` (แผนเดิม ${R(origKcal)} kcal)`:''}</div></div></div>
+      <div>${diffChip('คาร์บ',a.totals.c,tgt.C)}${diffChip('โปรตีน',a.totals.p,tgt.P)}</div>`;
+    btns=`<button class="btn sm" data-act="edit-photo" data-i="${i}">แก้ไขตัวเลข</button><button class="btn sm ghost" data-act="meal-undo" data-i="${i}">ยกเลิก</button>`;
+  } else {
+    const items=m.status==='plan'&&m.snap?m.snap.items:sv.items;
+    const tot=m.status==='plan'&&m.snap?m.snap.tot:sv.tot;
+    if(!hasPlan)body='<div class="mut">ยังไม่ได้เลือกอาหารของมื้อนี้ — ไปที่แท็บ "แผนอาหาร"</div>';
+    else body=items.map(x=>`<div class="food"><div>${esc(x.name)}<div class="mut">C ${R(x.c)} · P ${R(x.p)} · F ${R(x.f)}${esc(unitHint(x.id,x.g))}</div></div><div class="g">${R(x.g)} g</div></div>`).join('')
+      +`<div style="margin-top:6px"><span class="chip acc">รวม ${R(tot.kcal)} kcal</span><span class="chip">C ${R(tot.c)}</span><span class="chip">P ${R(tot.p)}</span><span class="chip">F ${R(tot.f)}</span></div>`;
+    if(m.status==='none')btns=`<button class="btn primary sm" data-act="meal-done" data-i="${i}" ${hasPlan?'':'disabled'}>กินตามตาราง</button><button class="btn sm" data-act="photo" data-i="${i}">${CAM}กินอย่างอื่นแทน</button>`;
+    else btns=`<button class="btn sm ghost" data-act="meal-undo" data-i="${i}">ยกเลิก</button><button class="btn sm" data-act="photo" data-i="${i}">${CAM}เปลี่ยนเป็นอย่างอื่น</button>`;
+  }
+  return `<div class="card"><div class="row sp"><h3>${title}</h3>${pill}</div>
+    <div class="mut" style="margin:2px 0 8px">${sub}${!pre&&M.adjusted&&M.pend.includes(i)?' <span class="chip acc">ปรับชดเชยแล้ว</span>':''}${!pre&&M.preOn&&state.settings.preDeduct?' <span class="chip">หัก pre-workout แล้ว</span>':''}</div>
+    ${body}<div class="row" style="margin-top:12px;flex-wrap:wrap">${btns}</div></div>`;
+}
+
+function viewToday(){
+  const ds=ui.date,M=dayModel(ds),T=M.T,isToday=ds===todayStr();
+  const title=parse(ds).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+  const remC=T.C-M.con.c,remP=T.P-M.con.p;
+  const remTxt=(v,n)=>v>=0?`${n}เหลือ ${R(v)} g`:`${n}เกิน ${R(-v)} g`;
+  let h=`<div class="brand"><i></i>LeanFuel</div>
+  <div class="date-nav"><button class="btn sm" data-act="day-prev">‹</button>
+    <div class="t">${title}${isToday?' <span class="pill on">วันนี้</span>':' <button class="btn sm ghost" data-act="day-today">กลับวันนี้</button>'}</div>
+    <button class="btn sm" data-act="day-next">›</button></div>`;
+  h+=workoutCardToday(ds);
+  h+=`<div class="card">${bar('คาร์บ',M.con.c,T.C,'g')}${bar('โปรตีน',M.con.p,T.P,'g')}
+    <div class="row sp"><span class="mut">กินแล้ว ${R(M.con.kcal)} kcal · ไขมัน ${R(M.con.f)} g</span></div>
+    <div style="margin-top:6px"><span class="chip ${remC<-T.C*0.1?'over':'acc'}">${remTxt(remC,'คาร์บ')}</span><span class="chip ${remP<-T.P*0.1?'over':'acc'}">${remTxt(remP,'โปรตีน')}</span></div></div>`;
+  if(M.preOn){h+='<h2>ก่อนยกเวท</h2>'+mealCard(M,3);}
+  h+='<h2>มื้ออาหาร</h2>';
+  for(let i=0;i<3;i++)h+=mealCard(M,i);
+  h+='<h2>นอกมื้อ</h2>';
+  if(M.L.extras.length){
+    M.L.extras.forEach((x,k)=>{
+      h+=`<div class="card"><div class="repl">${x.thumb?`<img src="${x.thumb}" alt="">`:''}<div class="grow">
+        <div>${x.items.map(y=>esc(y.name)+' '+R(y.g)+'g').join(' · ')}</div>
+        <div class="mut">${R(x.totals.kcal)} kcal · C ${R(x.totals.c)} · P ${R(x.totals.p)} · F ${R(x.totals.f)}</div></div></div>
+        <div class="row"><button class="btn sm" data-act="edit-extra" data-k="${k}">แก้ไข</button><button class="btn sm ghost danger" data-act="del-extra" data-k="${k}">ลบ</button></div></div>`;
+    });
+  }
+  h+=`<button class="btn block" data-act="photo" data-i="x">${CAM}ถ่ายรูปอาหารเพิ่มเติม (เพิ่มเข้ายอดวันนี้)</button>`;
+  return h;
+}
+
+function viewPlan(){
+  const T=targets();
+  let h=`<div class="brand"><i></i>แผนอาหาร</div>
+  <div class="card"><div class="mut">เป้าหมายต่อวัน (LBM ${state.profile.lbm} กก.)</div>
+    <div class="grid3" style="margin-top:8px">
+      <div><div class="big">${R(T.C)}<small>g</small></div><div class="mut">คาร์บ</div></div>
+      <div><div class="big">${R(T.P)}<small>g</small></div><div class="mut">โปรตีน</div></div>
+      <div><div class="big">${R(T.kcal)}<small>kcal</small></div><div class="mut">จากคาร์บ+โปรตีน</div></div>
+    </div></div>
+  <div class="mut" style="margin:0 4px 6px">เลือกอาหารของแต่ละมื้อ แอพจะคำนวณให้ว่าต้องกินกี่กรัมเพื่อให้ได้เป้าของมื้อนั้น (ตัวเลขด้านล่างคือวันที่ไม่ได้ยกเวท)</div>`;
+  const ps=fixedSolve(state.preWorkout);
+  h+=`<div class="card"><div class="row sp"><h3>Pre-workout</h3><span class="pill on">เฉพาะวันยกเวท</span></div>
+    <div class="mut" style="margin:2px 0 6px">กินก่อนเข้ายิม ระบุกรัมเอง${state.settings.preDeduct?' · สารอาหารส่วนนี้จะถูกหักออกจากเป้าของ 3 มื้อหลักในวันยกเวท (ปิดได้ในตั้งค่า)':''}</div>`;
+  if(!ps.items.length)h+='<div class="mut" style="padding:8px 0">ยังไม่ได้เลือกอาหาร</div>';
+  ps.items.forEach((x,k)=>{
+    h+=`<div class="food"><div class="grow">${esc(x.name)}<div class="mut">C ${R(x.c)} · P ${R(x.p)} · F ${R(x.f)} · ${R(x.kcal)} kcal${esc(unitHint(x.id,x.g))}</div></div>
+      <div class="g"><input type="number" inputmode="decimal" value="${x.g}" data-chg="pre-g" data-k="${k}"> g</div><button class="x" data-act="plan-del" data-i="pre" data-k="${k}">✕</button></div>`;
+  });
+  if(ps.items.length)h+=`<div style="margin-top:6px"><span class="chip acc">รวม ${R(ps.tot.kcal)} kcal</span><span class="chip">C ${R(ps.tot.c)}</span><span class="chip">P ${R(ps.tot.p)}</span><span class="chip">F ${R(ps.tot.f)}</span></div>`;
+  h+=`<button class="btn sm" style="margin-top:10px" data-act="plan-add" data-i="pre">+ เพิ่มอาหาร</button></div>`;
+  for(let i=0;i<3;i++){
+    const tg=T.meals[i],en=state.plan[i],sv=solve(en,tg.C,tg.P);
+    const hasC=en.some(e=>(foodById(e.id)||{}).role==='carb'),hasP=en.some(e=>(foodById(e.id)||{}).role==='protein');
+    h+=`<div class="card"><div class="row sp"><h3>มื้อ ${i+1}</h3><span class="pill">${R(tg.share*100)}% ของวัน</span></div>
+      <div class="mut" style="margin:2px 0 6px">เป้า: คาร์บ ${R(tg.C)} g · โปรตีน ${R(tg.P)} g</div>`;
+    if(!en.length)h+='<div class="mut" style="padding:8px 0">ยังไม่ได้เลือกอาหาร</div>';
+    sv.items.forEach((x,k)=>{
+      const gtxt=x.role==='fixed'?`<input type="number" inputmode="decimal" value="${x.g}" data-chg="fixed-g" data-i="${i}" data-k="${k}"> g`:`${R(x.g)} g`;
+      h+=`<div class="food"><div class="grow">${esc(x.name)}<div class="mut">C ${R(x.c)} · P ${R(x.p)} · F ${R(x.f)} · ${R(x.kcal)} kcal</div></div>
+        <div class="g">${gtxt}</div><button class="x" data-act="plan-del" data-i="${i}" data-k="${k}">✕</button></div>`;
+    });
+    if(en.length){
+      h+=`<div style="margin-top:6px"><span class="chip acc">รวม ${R(sv.tot.kcal)} kcal</span><span class="chip">C ${R(sv.tot.c)}</span><span class="chip">P ${R(sv.tot.p)}</span><span class="chip">F ${R(sv.tot.f)}</span></div>`;
+      if(!hasP)h+='<div class="warn">ยังไม่มีแหล่งโปรตีนในมื้อนี้ — โปรตีนจะไม่ถึงเป้า</div>';
+      if(!hasC)h+='<div class="warn">ยังไม่มีแหล่งคาร์บในมื้อนี้ — คาร์บจะไม่ถึงเป้า</div>';
+    }
+    h+=`<button class="btn sm" style="margin-top:10px" data-act="plan-add" data-i="${i}">+ เพิ่มอาหาร</button></div>`;
+  }
+  return h;
+}
+
+function viewWorkout(){
+  const g=state.workout.grid;
+  let h='<div class="brand"><i></i>ตารางออกกำลังกาย</div>';
+  DAYS.forEach(d=>{
+    h+=`<div class="card"><b>${DAY_TH[d]}</b><div class="grid2" style="margin-top:8px">`;
+    [['am','เช้า'],['pm','เย็น']].forEach(([s,lab])=>{
+      const c=g[d][s];
+      const t=c.ppl?pplType(todayStr(),d,s):null;
+      h+=`<div class="cellbox"><label class="f">${lab}${t!==null?` <span class="tag" style="margin-left:2px">${SPLITS[t]}</span>`:''}</label>
+        <input value="${esc(c.text)}" placeholder="พัก" data-chg="cell-text" data-d="${d}" data-s="${s}">
+        <label class="chk"><input type="checkbox" ${c.ppl?'checked':''} data-chg="cell-ppl" data-d="${d}" data-s="${s}"> ยกเวท (หมุนเวียน PPL)</label></div>`;
+    });
+    h+='</div></div>';
+  });
+  const cells=pplCells(),ws=weekStart(todayStr());
+  h+=`<h2>ลำดับ Push-Pull-Legs</h2><div class="card">
+    <div class="grid2"><div><label class="f">สัปดาห์เริ่มรอบ</label><input type="date" value="${state.workout.anchor}" data-chg="anchor"></div>
+    <div><label class="f">ครั้งแรกของสัปดาห์นั้นคือ</label><select data-chg="startType">${SPLITS.map((s,i)=>`<option value="${i}" ${state.workout.startType===i?'selected':''}>${s}</option>`).join('')}</select></div></div>
+    <div class="mut" style="margin:10px 0 6px">ยกเวท ${cells.length} ครั้ง/สัปดาห์ ลำดับต่อเนื่องข้ามสัปดาห์ ไม่ซ้ำเดิม</div>`;
+  for(let w=0;w<4;w++){
+    const wk=addDays(ws,7*w);
+    const parts=cells.map(c=>{const [d,s]=c.split(':');return `${DAY_SH[d]}${s==='am'?'(เช้า)':''} <b>${SPLITS[pplType(wk,d,s)]}</b>`;});
+    h+=`<div class="row" style="padding:5px 0;border-top:1px solid var(--line)"><span class="pill ${w===0?'on':''}" style="min-width:74px;text-align:center">${w===0?'สัปดาห์นี้':'+'+w+' สัปดาห์'}</span><span style="font-size:13px">${parts.join(' · ')||'—'}</span></div>`;
+  }
+  h+='</div><h2>รายการท่าในแต่ละวัน</h2>';
+  SPLITS.forEach(s=>{
+    h+=`<div class="card"><label class="f"><b style="color:var(--tx)">${s}</b> (หนึ่งท่าต่อบรรทัด)</label><textarea data-chg="ex" data-t="${s}">${esc(state.workout.exercises[s])}</textarea></div>`;
+  });
+  return h;
+}
+
+function viewSettings(){
+  const p=state.profile,s=state.settings;
+  return `<div class="brand"><i></i>ตั้งค่า</div>
+  <div class="card"><b>เป้าหมายสารอาหาร</b>
+    <div class="grid3" style="margin-top:10px">
+      <div><label class="f">LBM (กก.)</label><input type="number" step="0.1" inputmode="decimal" value="${p.lbm}" data-chg="set" data-k="lbm"></div>
+      <div><label class="f">คาร์บ g/กก.</label><input type="number" step="0.1" inputmode="decimal" value="${p.carbPerKg}" data-chg="set" data-k="carbPerKg"></div>
+      <div><label class="f">โปรตีน g/กก.</label><input type="number" step="0.1" inputmode="decimal" value="${p.proteinPerKg}" data-chg="set" data-k="proteinPerKg"></div>
+    </div>
+    <label class="f" style="margin-top:14px">สัดส่วนแต่ละมื้อ (%) — ปรับอัตโนมัติให้รวมเป็น 100</label>
+    <div class="grid3">${[0,1,2].map(i=>`<input type="number" step="0.1" inputmode="decimal" value="${R(p.split[i]*10)/10}" data-chg="set" data-k="split${i}">`).join('')}</div>
+  </div>
+  <div class="card"><label class="row sp" style="cursor:pointer"><span><b>ปรับมื้อที่เหลือชดเชยอัตโนมัติ</b><div class="mut">ถ้ามื้อก่อนหน้ากินขาด/เกิน จะกระจายส่วนต่างไปยังมื้อที่ยังไม่กิน</div></span>
+    <input type="checkbox" style="width:auto" ${s.rebalance?'checked':''} data-chg="set" data-k="rebalance"></label></div>
+  <div class="card"><label class="row sp" style="cursor:pointer"><span><b>หัก Pre-workout ออกจากเป้า 3 มื้อหลัก</b><div class="mut">วันยกเวท สารอาหารจาก pre-workout นับรวมในเป้าของวัน จึงลดกรัมของมื้อหลักลงตามสัดส่วน ปิดไว้ถ้าอยากให้ pre-workout เป็นส่วนเสริมเพิ่มจากเป้า</div></span>
+    <input type="checkbox" style="width:auto" ${s.preDeduct?'checked':''} data-chg="set" data-k="preDeduct"></label></div>
+  <div class="card"><b>วิเคราะห์รูปอาหารด้วย ChatGPT</b>
+    <label class="f" style="margin-top:10px">OpenAI API key</label><input type="password" autocomplete="off" placeholder="sk-..." value="${esc(s.apiKey)}" data-chg="set" data-k="apiKey">
+    <label class="f" style="margin-top:10px">โมเดล (ต้องรองรับรูปภาพ)</label><input value="${esc(s.model)}" data-chg="set" data-k="model">
+    <div class="mut" style="margin-top:8px">key จะถูกเก็บใน localStorage ของเบราว์เซอร์เครื่องนี้เท่านั้น และถูกส่งตรงไปที่ api.openai.com — ไม่ควรใช้บนเครื่องที่ผู้อื่นใช้ร่วมกัน และควรตั้งวงเงินใช้จ่ายของ key ไว้</div></div>
+  <div class="card"><b>ข้อมูล</b><div class="row" style="margin-top:10px;flex-wrap:wrap">
+    <button class="btn sm" data-act="export">ส่งออกข้อมูล</button><button class="btn sm" data-act="import">นำเข้าข้อมูล</button><button class="btn sm ghost danger" data-act="reset">ลบข้อมูลทั้งหมด</button></div></div>`;
+}
+
+/* ============ modals ============ */
+function foodListHtml(q){
+  q=(q||'').trim().toLowerCase();
+  const list=allFoods().filter(f=>!q||f.name.toLowerCase().includes(q));
+  let h='';
+  ['carb','protein','fixed'].forEach(r=>{
+    const fs=list.filter(f=>f.role===r);
+    if(!fs.length)return;
+    h+=`<div class="mut" style="margin-top:12px">${ROLE[r]}</div>`;
+    fs.forEach(f=>{
+      const custom=String(f.id).startsWith('c');
+      h+=`<div class="pick" data-act="food-pick" data-id="${f.id}"><div>${esc(f.name)}<div class="mut">ต่อ 100 g: ${R(f.kcal)} kcal · C ${f.c} · P ${f.p} · F ${f.f}</div></div>
+        ${custom?`<button class="x" data-act="custom-del" data-id="${f.id}">ลบ</button>`:''}</div>`;
+    });
+  });
+  return h||'<div class="mut" style="padding:14px 0">ไม่พบรายการ</div>';
+}
+function foodModal(m){
+  return `<div class="sheet-h"><b>เลือกอาหาร — ${m.meal==='pre'?'Pre-workout':'มื้อ '+(m.meal+1)}</b><button class="x" data-act="modal-close">✕</button></div>
+    <input class="search" placeholder="ค้นหา..." data-inp="food-q" autofocus>
+    <div id="foodlist">${foodListHtml('')}</div>
+    <button class="btn block" style="margin-top:14px" data-act="custom-open">+ เพิ่มอาหารของตัวเอง</button>`;
+}
+function customModal(){
+  return `<div class="sheet-h"><b>เพิ่มอาหารของตัวเอง</b><button class="x" data-act="modal-close">✕</button></div>
+  <div class="mut" style="margin-bottom:10px">ใส่ค่าต่อ 100 กรัม (น้ำหนักตอนสุก/พร้อมกิน)</div>
+  <label class="f">ชื่อ</label><input id="cf-name">
+  <label class="f" style="margin-top:10px">ประเภท</label>
+  <select id="cf-role"><option value="carb">แหล่งคาร์บ (แอพคำนวณกรัมให้)</option><option value="protein">แหล่งโปรตีน (แอพคำนวณกรัมให้)</option><option value="fixed">เสริม (ระบุกรัมเอง)</option></select>
+  <div class="grid2" style="margin-top:10px">
+    <div><label class="f">แคลอรี่ (kcal)</label><input id="cf-kcal" type="number" inputmode="decimal"></div>
+    <div><label class="f">คาร์บ (g)</label><input id="cf-c" type="number" inputmode="decimal"></div>
+    <div><label class="f">โปรตีน (g)</label><input id="cf-p" type="number" inputmode="decimal"></div>
+    <div><label class="f">ไขมัน (g)</label><input id="cf-f" type="number" inputmode="decimal"></div>
+  </div>
+  <div id="cf-err" class="err"></div>
+  <button class="btn primary block" data-act="custom-save">บันทึก</button>`;
+}
+function photoModal(m){
+  const DM=dayModel(ui.date);
+  const slotTxt=m.slot==='x'?'อาหารนอกมื้อ — เพิ่มเข้ายอดวันนี้':m.slot===3?'กินแทน Pre-workout':`กินแทนมื้อ ${m.slot+1}`;
+  let h=`<div class="sheet-h"><b>วิเคราะห์อาหารจากรูป</b><button class="x" data-act="modal-close">✕</button></div><div class="mut">${slotTxt}</div>`;
+  if(m.step==='loading')return h+'<div class="spin"></div><div class="mut" style="text-align:center">กำลังให้ ChatGPT วิเคราะห์รูป...</div>';
+  if(m.step==='edit'){
+    const items=m.result.items,tot=totalsOf(items);
+    h+='<div style="margin-top:12px">';
+    items.forEach((x,k)=>{
+      h+=`<div class="item"><div class="row"><input value="${esc(x.name)}" data-chg="ai-item" data-k="${k}" data-f="name"><button class="x" data-act="ai-del" data-k="${k}">✕</button></div>
+        <div class="grid5" style="margin-top:6px">
+          ${[['g','กรัม'],['kcal','kcal'],['c','คาร์บ'],['p','โปรตีน'],['f','ไขมัน']].map(([f,l])=>`<div><div class="mini">${l}</div><input type="number" inputmode="decimal" value="${R(x[f]*10)/10}" data-chg="ai-item" data-k="${k}" data-f="${f}"></div>`).join('')}
+        </div></div>`;
+    });
+    h+=`<button class="btn sm" data-act="ai-add">+ เพิ่มรายการ</button></div>`;
+    if(m.result.note)h+=`<div class="mut" style="margin-top:10px">ChatGPT: ${esc(m.result.note)}${m.result.conf?` (ความมั่นใจ: ${esc(m.result.conf)})`:''}</div>`;
+    h+=`<div class="card" style="margin-top:12px;background:var(--s2)"><div class="mut">รวมจากรูปนี้</div>
+      <div class="big">${R(tot.kcal)}<small>kcal</small></div>
+      <div class="mut">คาร์บ ${R(tot.c)} g · โปรตีน ${R(tot.p)} g · ไขมัน ${R(tot.f)} g</div>`;
+    if(m.slot!=='x'){
+      const tg=m.slot===3?{C:DM.preS.tot.c,P:DM.preS.tot.p}:DM.base[m.slot];
+      h+=`<div style="margin-top:8px">${diffChip('คาร์บ',tot.c,tg.C)}${diffChip('โปรตีน',tot.p,tg.P)}</div>`;
+    }
+    h+='</div>';
+    h+=`<div class="row" style="margin-top:6px"><button class="btn primary grow" data-act="ai-save">บันทึก</button>${m.dataUrl||m.thumb?'<button class="btn" data-act="ai-retry">ถ่ายใหม่</button>':''}</div>`;
+    return h;
+  }
+  /* pick */
+  h+=`<div style="margin-top:12px">${m.dataUrl?`<img src="${m.dataUrl}" style="width:100%;max-height:300px;object-fit:cover;border-radius:14px;border:1px solid var(--line)">`:''}
+    <button class="btn block" style="margin-top:10px" data-act="pick-file">${CAM}${m.dataUrl?'เลือก/ถ่ายรูปใหม่':'ถ่ายรูป / เลือกรูป'}</button></div>
+    <label class="f" style="margin-top:12px">บอกเพิ่มเติม (ไม่บังคับ)</label>
+    <input id="hint" data-inp="hint" value="${esc(m.hint||'')}" placeholder="เช่น ข้าวมันไก่ 1 จาน ไม่เอาหนัง">`;
+  if(!state.settings.apiKey)h+='<div class="warn">ยังไม่ได้ใส่ OpenAI API key — <a href="#" data-act="goto-settings" style="color:var(--acc)">ไปตั้งค่า</a> (หรือกรอกตัวเลขเองก็ได้)</div>';
+  if(m.error)h+=`<div class="err">${esc(m.error)}</div>`;
+  h+=`<div class="row" style="margin-top:12px"><button class="btn primary grow" data-act="photo-analyze" ${m.dataUrl&&state.settings.apiKey?'':'disabled'}>วิเคราะห์ด้วย ChatGPT</button>
+    <button class="btn" data-act="ai-manual">กรอกเอง</button></div>`;
+  return h;
+}
+function renderModal(){
+  const el=$('#modal'),m=ui.modal;
+  if(!m){el.innerHTML='';return;}
+  const inner=m.type==='food'?foodModal(m):m.type==='custom'?customModal():photoModal(m);
+  el.innerHTML=`<div class="overlay" data-act="overlay"><div class="sheet">${inner}</div></div>`;
+}
+
+/* ============ render ============ */
+function render(){
+  const y=window.scrollY;
+  const app=$('#app'),tabs=$('#tabs');
+  if(!state.profile.lbm){
+    app.innerHTML=onboarding();tabs.style.display='none';renderModal();return;
+  }
+  tabs.style.display='';
+  app.innerHTML={today:viewToday,plan:viewPlan,workout:viewWorkout,settings:viewSettings}[ui.tab]();
+  const L=[['today','วันนี้'],['plan','แผนอาหาร'],['workout','ออกกำลังกาย'],['settings','ตั้งค่า']];
+  tabs.querySelector('.in').innerHTML=L.map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${ui.tab===k?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('');
+  renderModal();
+  window.scrollTo(0,y);
+}
+
+/* ============ photo / AI ============ */
+function loadImage(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);res(img);};
+    img.onerror=()=>rej(new Error('เปิดรูปนี้ไม่ได้'));
+    img.src=url;
+  });
+}
+function toJpeg(img,max,q){
+  const s=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',q);
+}
+const cleanItem=x=>({name:String(x&&x.name||'อาหาร').slice(0,80),g:num(x&&x.grams!=null?x.grams:x&&x.g),kcal:num(x&&x.kcal),c:num(x&&(x.carb!=null?x.carb:x.c)),p:num(x&&(x.protein!=null?x.protein:x.p)),f:num(x&&(x.fat!=null?x.fat:x.f))});
+
+async function analyze(){
+  const m=ui.modal;
+  if(!state.settings.apiKey){m.error='ยังไม่ได้ใส่ OpenAI API key';renderModal();return;}
+  m.step='loading';m.error='';renderModal();
+  const sys='You are a nutrition analyst for a bodybuilder. Identify every food item visible in the photo (Thai dishes are common), estimate the cooked/served weight of each in grams and its macros. '+
+    'Reply ONLY with JSON: {"items":[{"name":"ชื่อภาษาไทย","grams":number,"kcal":number,"carb":number,"protein":number,"fat":number}],"confidence":"low|medium|high","note":"หมายเหตุสั้นๆ ภาษาไทยเกี่ยวกับสมมติฐาน"}. '+
+    'All numbers are for the item\'s estimated total weight (not per 100 g). Do not include text outside the JSON.';
+  try{
+    const res=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.settings.apiKey},
+      body:JSON.stringify({model:state.settings.model||'gpt-4o-mini',response_format:{type:'json_object'},
+        messages:[{role:'system',content:sys},
+          {role:'user',content:[{type:'text',text:'วิเคราะห์อาหารในรูปนี้'+(m.hint?'\nข้อมูลเพิ่มเติมจากผู้ใช้: '+m.hint:'')},
+            {type:'image_url',image_url:{url:m.dataUrl,detail:'auto'}}]}]})
+    });
+    const j=await res.json();
+    if(!res.ok)throw new Error((j.error&&j.error.message)||('HTTP '+res.status));
+    const data=JSON.parse(j.choices[0].message.content);
+    if(ui.modal!==m)return;
+    m.result={items:(data.items||[]).map(cleanItem),note:data.note||'',conf:data.confidence||''};
+    if(!m.result.items.length)m.result.items.push(cleanItem({name:'อาหาร'}));
+    m.step='edit';
+  }catch(e){
+    if(ui.modal!==m)return;
+    m.step='pick';m.error='วิเคราะห์ไม่สำเร็จ: '+e.message;
+  }
+  renderModal();
+}
+
+/* ============ events ============ */
+function addToMeal(meal,id){
+  const f=foodById(id);
+  if(meal==='pre')state.preWorkout.push({id,g:f.serving||(f.unit&&f.unit.g)||100});
+  else{
+    const e={id};
+    if(f.role==='fixed')e.g=f.serving||100;
+    state.plan[meal].push(e);
+  }
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t)return;
+  const a=t.dataset.act,i=/^\d+$/.test(t.dataset.i||'')?+t.dataset.i:t.dataset.i,k=t.dataset.k!==undefined?+t.dataset.k:undefined;
+  if(a==='overlay'){if(e.target===t){ui.modal=null;renderModal();}return;}
+  if(a==='goto-settings'){e.preventDefault();ui.modal=null;ui.tab='settings';render();return;}
+  switch(a){
+    case 'tab':ui.tab=t.dataset.v;window.scrollTo(0,0);render();break;
+    case 'ob-start':{
+      const l=num($('#ob-lbm').value);
+      if(l<=0||l>200){alert('กรุณาใส่ LBM ให้ถูกต้อง (กก.)');return;}
+      state.profile.lbm=l;
+      state.profile.carbPerKg=num($('#ob-c').value)||4;
+      state.profile.proteinPerKg=num($('#ob-p').value)||2;
+      save();ui.tab='plan';render();break;}
+    case 'day-prev':ui.date=addDays(ui.date,-1);render();break;
+    case 'day-next':ui.date=addDays(ui.date,1);render();break;
+    case 'day-today':ui.date=todayStr();render();break;
+    case 'meal-done':{
+      const M=dayModel(ui.date),sv=i===3?M.preS:M.solved[i];
+      const l=writeLog(ui.date);
+      l.meals[i]={status:'plan',snap:{items:sv.items.map(x=>({id:x.id,name:x.name,g:x.g,c:x.c,p:x.p,f:x.f})),tot:sv.tot}};
+      save();render();break;}
+    case 'meal-undo':{writeLog(ui.date).meals[i]={status:'none'};save();render();break;}
+    case 'photo':ui.modal={type:'photo',slot:i,step:'pick',hint:'',dataUrl:null,error:''};renderModal();break;
+    case 'edit-photo':{
+      const a2=readLog(ui.date).meals[i].ai;
+      ui.modal={type:'photo',slot:i,step:'edit',thumb:a2.thumb,result:{items:a2.items.map(x=>({...x})),note:a2.note||'',conf:''}};renderModal();break;}
+    case 'edit-extra':{
+      const x=readLog(ui.date).extras[k];
+      ui.modal={type:'photo',slot:'x',editIdx:k,step:'edit',thumb:x.thumb,result:{items:x.items.map(y=>({...y})),note:x.note||'',conf:''}};renderModal();break;}
+    case 'del-extra':{if(confirm('ลบรายการนี้?')){writeLog(ui.date).extras.splice(k,1);save();render();}break;}
+    case 'modal-close':ui.modal=null;renderModal();break;
+    case 'pick-file':$('#pf').value='';$('#pf').click();break;
+    case 'photo-analyze':analyze();break;
+    case 'ai-manual':ui.modal.result={items:[cleanItem({name:'อาหาร'})],note:'',conf:''};ui.modal.step='edit';renderModal();break;
+    case 'ai-retry':ui.modal.step='pick';ui.modal.dataUrl=null;ui.modal.error='';renderModal();break;
+    case 'ai-add':ui.modal.result.items.push(cleanItem({name:'รายการใหม่'}));renderModal();break;
+    case 'ai-del':ui.modal.result.items.splice(k,1);renderModal();break;
+    case 'ai-save':{
+      const m=ui.modal,items=m.result.items.filter(x=>x.name||x.kcal);
+      const entry={thumb:m.thumb||null,items,totals:totalsOf(items),note:m.result.note||'',t:Date.now()};
+      const l=writeLog(ui.date);
+      if(m.slot==='x'){if(m.editIdx!==undefined)l.extras[m.editIdx]=entry;else l.extras.push(entry);}
+      else l.meals[m.slot]={status:'replaced',ai:entry};
+      save();ui.modal=null;render();break;}
+    case 'plan-add':ui.modal={type:'food',meal:i};renderModal();break;
+    case 'plan-del':(i==='pre'?state.preWorkout:state.plan[i]).splice(k,1);save();render();break;
+    case 'food-pick':{
+      if(e.target.closest('[data-act="custom-del"]'))return;
+      addToMeal(ui.modal.meal,t.dataset.id);save();ui.modal=null;render();break;}
+    case 'custom-del':{
+      e.stopPropagation();
+      if(!confirm('ลบอาหารนี้ออกจากรายการของคุณ?'))return;
+      const id=t.dataset.id;
+      state.customFoods=state.customFoods.filter(f=>f.id!==id);
+      state.plan=state.plan.map(a=>a.filter(x=>x.id!==id));
+      save();render();break;}
+    case 'custom-open':ui.modal={type:'custom',meal:ui.modal.meal};renderModal();break;
+    case 'custom-save':{
+      const name=$('#cf-name').value.trim(),role=$('#cf-role').value;
+      const f={id:'c'+Date.now(),name,role,kcal:num($('#cf-kcal').value),c:num($('#cf-c').value),p:num($('#cf-p').value),f:num($('#cf-f').value)};
+      if(role==='fixed')f.serving=100;
+      if(!name){$('#cf-err').textContent='กรุณาใส่ชื่ออาหาร';return;}
+      if(role==='carb'&&f.c<=0){$('#cf-err').textContent='แหล่งคาร์บต้องมีคาร์บมากกว่า 0';return;}
+      if(role==='protein'&&f.p<=0){$('#cf-err').textContent='แหล่งโปรตีนต้องมีโปรตีนมากกว่า 0';return;}
+      state.customFoods.push(f);
+      addToMeal(ui.modal.meal,f.id);
+      save();ui.modal=null;render();break;}
+    case 'export':{
+      const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+      const u=URL.createObjectURL(b),el=document.createElement('a');
+      el.href=u;el.download='leanfuel-'+todayStr()+'.json';el.click();setTimeout(()=>URL.revokeObjectURL(u),1000);break;}
+    case 'import':$('#imp').value='';$('#imp').click();break;
+    case 'reset':if(confirm('ลบข้อมูลทั้งหมดของแอพนี้ในเบราว์เซอร์? (กู้คืนไม่ได้ ถ้ายังไม่ได้ส่งออก)')){localStorage.removeItem(KEY);location.reload();}break;
+  }
+});
+
+document.addEventListener('change',e=>{
+  const t=e.target,c=t.dataset&&t.dataset.chg;
+  if(!c)return;
+  switch(c){
+    case 'set':{
+      const k=t.dataset.k,p=state.profile,s=state.settings;
+      if(k==='lbm'){const v=num(t.value);if(v>0)p.lbm=v;}
+      else if(k==='carbPerKg'||k==='proteinPerKg'){const v=num(t.value);if(v>0)p[k]=v;}
+      else if(k.startsWith('split')){const i=+k.slice(5);p.split[i]=Math.max(0,num(t.value));
+        const sum=p.split.reduce((a,b)=>a+b,0)||1;p.split=p.split.map(x=>Math.round(x/sum*1000)/10);}
+      else if(k==='rebalance')s.rebalance=t.checked;
+      else if(k==='preDeduct')s.preDeduct=t.checked;
+      else if(k==='apiKey')s.apiKey=t.value.trim();
+      else if(k==='model')s.model=t.value.trim()||'gpt-4o-mini';
+      save();render();break;}
+    case 'fixed-g':{
+      const en=state.plan[+t.dataset.i];
+      /* ลำดับ k ตรงกับรายการที่ solve() แสดง (ข้ามอาหารที่ไม่มีในฐานข้อมูลแล้ว) */
+      const ents=en.filter(x=>foodById(x.id));
+      const target=ents[+t.dataset.k];
+      if(target)target.g=Math.max(0,num(t.value));
+      save();render();break;}
+    case 'pre-g':{
+      const ents=state.preWorkout.filter(x=>foodById(x.id));
+      const target=ents[+t.dataset.k];
+      if(target)target.g=Math.max(0,num(t.value));
+      save();render();break;}
+    case 'cell-text':state.workout.grid[t.dataset.d][t.dataset.s].text=t.value.trim();save();break;
+    case 'cell-ppl':state.workout.grid[t.dataset.d][t.dataset.s].ppl=t.checked;save();render();break;
+    case 'anchor':if(t.value){state.workout.anchor=weekStart(t.value);save();render();}break;
+    case 'startType':state.workout.startType=+t.value;save();render();break;
+    case 'ex':state.workout.exercises[t.dataset.t]=t.value;save();break;
+    case 'ai-item':{
+      const it=ui.modal.result.items[+t.dataset.k],f=t.dataset.f;
+      it[f]=f==='name'?t.value:Math.max(0,num(t.value));
+      renderModal();break;}
+  }
+});
+
+document.addEventListener('input',e=>{
+  const t=e.target,c=t.dataset&&t.dataset.inp;
+  if(c==='food-q')$('#foodlist').innerHTML=foodListHtml(t.value);
+  if(c==='hint'&&ui.modal)ui.modal.hint=t.value;
+});
+
+$('#pf').addEventListener('change',async e=>{
+  const f=e.target.files[0],m=ui.modal;
+  if(!f||!m)return;
+  try{
+    const img=await loadImage(f);
+    m.dataUrl=toJpeg(img,1024,0.82);
+    m.thumb=toJpeg(img,160,0.6);
+    m.error='';
+  }catch(err){m.error=err.message+' (ถ้าเป็นไฟล์ HEIC ให้ลองถ่ายเป็น JPEG)';}
+  renderModal();
+});
+$('#imp').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.profile||!d.plan)throw new Error('ไฟล์ไม่ถูกต้อง');
+      state=merge(defaults(),d);save();render();alert('นำเข้าข้อมูลแล้ว');
+    }catch(err){alert('นำเข้าไม่ได้: '+err.message);}
+  };
+  r.readAsText(f);
+});
+
+render();
+</script>
+</body>
+</html>
