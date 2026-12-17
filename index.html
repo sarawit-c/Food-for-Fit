@@ -87,7 +87,7 @@ details pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;font-size:13.5px;co
 #tabs button.on{color:var(--acc)}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--s1);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 16px 28px}
-.sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;margin:-18px -16px 8px;padding:14px 16px 10px;position:sticky;top:-18px;z-index:5;background:var(--s1);border-bottom:1px solid var(--line)}
 .search{margin:10px 0}
 .item{background:var(--s2);border-radius:12px;padding:10px;margin-bottom:8px}
 .item .mini{font-size:10.5px;color:var(--mut);text-align:center}
@@ -362,6 +362,7 @@ function onboarding(){
     return `<div class="hero"><div class="brand" style="justify-content:center"><i></i>LeanFuel</div>${dots}
     <h1>เลือกอาหารในแต่ละมื้อ</h1>
     <p class="mut">เป้าหมายต่อวัน คาร์บ ${R(T.C)} g · โปรตีน ${R(T.P)} g — เลือกอาหารแล้วแอพจะคำนวณกรัมให้ (แก้ไขได้ภายหลังที่แท็บแผนอาหาร)</p></div>
+    <div class="card"><b>โหมดคาร์บวันยกเวท</b>${modeSeg()}</div>
     ${[0,1,2].map(i=>mealPlanCard(i,rest,lift)).join('')}
     <button class="btn primary block" data-act="ob-done">เสร็จสิ้น เริ่มใช้งาน</button>
     <button class="btn ghost block" style="margin-top:8px" data-act="ob-done">ข้ามไปก่อน</button>
@@ -384,7 +385,6 @@ function onboarding(){
       <div><label class="f">คาร์บ (กรัม / กก. LBM)</label><input id="ob-c" type="number" inputmode="decimal" step="0.1" value="${o.c}" data-inp="ob-c"></div>
       <div><label class="f">โปรตีน (กรัม / กก. LBM)</label><input id="ob-p" type="number" inputmode="decimal" step="0.1" value="${o.p}" data-inp="ob-p"></div>
     </div>
-    <label class="f" style="margin-top:14px">โหมดคาร์บวันยกเวท</label>${modeSeg()}
     <button class="btn primary block" style="margin-top:16px" data-act="ob-next">ถัดไป: เลือกอาหาร ›</button>
   </div>`;
 }
@@ -623,7 +623,7 @@ function foodListHtml(q,meal){
     if(!fs.length)return;
     h+=`<div class="mut" style="margin-top:12px">${ROLE[r]}</div>`;
     fs.forEach(f=>{
-      const custom=String(f.id).startsWith('c');
+      const custom=/^c\d+$/.test(f.id);
       h+=`<div class="pick ${have.has(f.id)?'sel':''}" data-act="food-pick" data-id="${f.id}"><div class="grow">${esc(f.name)}<div class="mut">ต่อ 100 g: ${R(f.kcal)} kcal · C ${f.c} · P ${f.p} · F ${f.f}</div></div>
         ${custom?`<button class="x" data-act="custom-del" data-id="${f.id}">ลบ</button>`:''}<span class="ck">✓</span></div>`;
     });
